@@ -6,8 +6,10 @@ setwd("/Users/clunch/GitHub/NEON-utilities/neonUtilities")
 install('.')
 Sys.setenv(NEON_API_URL = "https://data.neonscience.org/api/v0/")
 Sys.setenv(NEON_API_URL = "https://portal-public-api-cert.internal.portal-nonprod.gcp.neoninternal.org/api/v0/")
+Sys.setenv(NEON_API_URL = "https://portal-public-api-int.internal.portal-nonprod.gcp.neoninternal.org/api/v0/")
 library(neonUtilities)
 load_all()
+document()
 check()
 urlchecker::url_check('.')
 
@@ -76,7 +78,7 @@ ql <- loadByProduct(dpID='DP1.00066.001', stack='cert',
 
 # LATEST accessible?
 fsp <- loadByProduct(dpID='DP1.30012.001', package='basic', release='LATEST', 
-                     token=Sys.getenv('LATEST_TOKEN'), check.size=F)
+                     check.size=F)
 
 brd <- loadByProduct(dpID='DP1.10003.001', release='LATEST',
                      startdate='2019-01', enddate='2020-12',
@@ -127,7 +129,8 @@ pr <- loadByProduct(dpID='DP1.00024.001', site=c('ABBY','SRER'),
 
 pr <- loadByProduct(dpID='DP1.00024.001', site=c('ABBY','SRER'),
                     startdate='2024-06', enddate='2024-07',
-                    timeIndex=30, include.provisional=T, check.size=F)
+                    ver=c('010','020'),
+                    timeIndex=30, check.size=F)
 
 Sys.time()
 pr <- loadByProduct(dpID='DP1.00024.001', site='BARR',
@@ -561,9 +564,9 @@ zipsByProduct("DP4.00200.001", site = "PUUM",
               check.size = FALSE, 
               token=Sys.getenv('LATEST_TOKEN'))
 
-zipsByProduct("DP4.00200.001", site = c("MOAB","PUUM"),
-              startdate = "2023-10",
-              enddate = "2023-10",
+zipsByProduct("DP4.00200.001", site = c("MOAB","NIWO"),
+              startdate = "2024-07",
+              enddate = "2024-09",
               release = "current",
               savepath = "/Users/clunch/Desktop",
               check.size = FALSE, 
@@ -590,6 +593,7 @@ zipsByProduct("DP4.00200.001", site = c("PUUM","WREF"),
               token=Sys.getenv('LATEST_TOKEN'))
 
 flux <- stackEddy('/Users/clunch/Desktop/filesToStack00200/', level='dp04')
+flux <- stackEddy('/Users/clunch/Desktop/filesToStack00200WREFPUUM/', level='dp04')
 flux <- stackEddy('/Users/clunch/Desktop/PUUM_flux_files/', level='dp04')
 flux <- stackEddy(filepath = list.files('/Users/clunch/Desktop/filesToStack00200/', 
                                         pattern='[.]h5', full.names = T))
@@ -755,6 +759,14 @@ foot <- footRaster('/Users/clunch/Desktop/filesToStack00200/NEON.D13.MOAB.DP4.00
 foot <- footRaster('/Users/clunch/Desktop/NEON.D16.ABBY.DP4.00200.001.nsae.2022-05-25.expanded.20221206T174118Z.h5')
 terra::contour(foot$MOAB.summary, col=topo.colors(24), 
                       levels=0.001*0:24, filled=TRUE)
+terra::contour(foot$MOAB.summary, col=topo.colors(24), 
+               levels=0.001*0:24, filled=TRUE,
+               xlim=c(640500,641500),
+               ylim=c(4234000,4235000))
+
+foot <- footRaster('/Users/clunch/Desktop/filesToStack00200/NEON.D13.MOAB.DP4.00200.001.nsae.2024-07-31.expanded.20260114T014436Z.h5')
+terra::contour(foot$MOAB.summary, col=topo.colors(24), 
+               levels=0.001*0:24, filled=TRUE)
 terra::contour(foot$MOAB.summary, col=topo.colors(24), 
                levels=0.001*0:24, filled=TRUE,
                xlim=c(640500,641500),
@@ -931,7 +943,7 @@ scc <- loadByProduct(dpID = 'DP1.10081.002',
                      check.size = FALSE,
                      token = Sys.getenv('NEON_TOKEN'),
                      package = 'expanded',
-                     include.provisional = T)
+                     cloud.mode = T)
 
 fls <- queryFiles(dpID = 'DP1.10081.002',
                      startdate = '2021-06',
@@ -958,6 +970,7 @@ wcc <- loadByProduct(dpID = 'DP1.20141.001',
 fsp <- loadByProduct(dpID='DP1.30012.001',
                      check.size=F, site=c('GUAN','HEAL'),
                      package='expanded',
+                     cloud.mode = T,
                      token = Sys.getenv('NEON_TOKEN'))
 
 
@@ -1180,8 +1193,10 @@ ltrloc <- loadByProduct(dpID='DP1.10033.001', site=c('HARV','ABBY'),
                      package='expanded',
                      check.size=F, token=Sys.getenv('NEON_TOKEN'))
 
-div <- loadByProduct(dpID='DP1.10058.001', 
-                     startdate='2022-01', enddate='2024-12',
+div <- loadByProduct(dpID='DP1.10058.001', site='BLAN',
+                     startdate='2022-01', enddate='2026-12',
+                     include.provisional=T,
+                     package='expanded',
                      check.size=F, token=Sys.getenv('NEON_TOKEN'))
 
 div2020 <- loadByProduct(dpID='DP1.10058.001', 
@@ -1204,11 +1219,22 @@ cfc <- loadByProduct(dpID='DP1.10026.001', package='expanded',
                      startdate='2020-01', enddate='2022-12',
                      check.size=F, token=Sys.getenv('NEON_TOKEN'))
 
+cfc <- loadByProduct(dpID='DP1.10026.001', site=c('BLAN','HARV'),
+                     check.size=F)
+
+tst <- getSampleTree('AVQkM2txcccfnFvOIWuQJKbDLFELfXIRFAGF9qDSxxY=', token=Sys.getenv('NEON_TOKEN'))
+tst <- getSampleTree('AVQkM2txcccfnFvOIWuQJKbDLFELfXIRFAGF9qDSxxY=', token=Sys.getenv('SAMPLES_TOKEN'))
+tst <- getSampleTree('A00000000744', idType='barcode', token=Sys.getenv('NEON_TOKEN'))
+
 gwe <- loadByProduct(dpID='DP1.20100.001', site=c('MART','WLOU'),
                     startdate='2019-07', enddate='2019-09', check.size=F, nCores=3)
 
 swe <- loadByProduct(dpID='DP1.20016.001', site=c('MART','WLOU'),
                      startdate='2019-07', enddate='2019-09', check.size=F, nCores=2)
+
+swe <- loadByProduct(dpID='DP1.20016.001', site=c('MART','WLOU'),
+                     timeIndex = 30, hor='131',
+                     startdate='2019-07', enddate='2019-09', check.size=F)
 
 wch <- loadByProduct(dpID='DP1.20093.001', site=c('ARIK','POSE','MART','WLOU','OKSR','COMO','TOOK'),
                      package='expanded', check.size=F, token=Sys.getenv('PUBLIC_TOKEN'))
@@ -1292,7 +1318,7 @@ wqCheck <- neonUtilities::loadByProduct(dpID = "DP1.20288.001",
                                         token=Sys.getenv('NEON_TOKEN'))
 
 nitrate <- loadByProduct(dpID="DP1.20033.001", site="BLDE", startdate="2025-04", enddate="2025-08",
-                       include.provisional = T, package="basic", check.size = F)
+                       include.provisional = T, package="expanded", check.size = F)
 
 plot(nitrate$NSW_15_minute$surfWaterNitrateMean~nitrate$NSW_15_minute$endDateTime, 
      pch='.', cex=1.5, xlab='', ylab='Nitrate concentration', main='Blacktail Deer Creek 2025')
@@ -1758,6 +1784,19 @@ aqp <- loadByProduct(dpID='DP1.20163.001',
                      token=Sys.getenv('LATEST_TOKEN'), check.size=F)
 
 
+swcs <- loadByProduct(dpID='DP1.00094.001', site='WREF',
+                      startdate='2024-05', enddate='2024-06', 
+                      timeIndex = 30, package='expanded', 
+                      hor=c('003','004'), ver=c('505','506'),
+                      check.size=F)
+
+swcsf <- queryFiles(dpID='DP1.00094.001', site='WREF',
+                      startdate='2024-05', enddate='2024-06', 
+                      timeIndex = 30, package='expanded', 
+                      hor=c('003','004'), ver=c('505','506'),
+                      metadata = T)
+
+
 
 # SAE iso updates
 startDate <- "2023-05"
@@ -1770,7 +1809,7 @@ zipsByProduct(dpID="DP4.00200.001", site=c('NIWO','BONA','WREF','ORNL','KONA'),
 eddy <- stackEddy(filepath='/Users/clunch/Desktop/filesToStack00200/',
                 level="dp01", var="rtioMoleDryCo2", avg=6)
 
-v <- getVarsEddy('/Users/clunch/Desktop/filesToStack00200/NEON.D06.KONA.DP4.00200.001.nsae.2023-09.basic.20231011T212329Z.h5')
+v <- getVarsEddy('/Users/clunch/Desktop/filesToStack00200/NEON.D16.WREF.DP4.00200.001.nsae.2024-07.basic.20260115T230259Z.h5')
 
 eddy <- stackEddy(filepath='/Users/clunch/Desktop/filesToStack00200/NEON.D06.KONA.DP4.00200.001.nsae.2023-09.basic.20231011T212329Z.h5',
                   level="dp01", var="rtioMoleDryCo2", avg=6)
@@ -2010,12 +2049,42 @@ site <- 'BLAN'
 package <- 'basic'
 release <- 'current'
 timeIndex <- "all"
-tabl <- "all"
+tabl <- "mam_pertrapnight"
 metadata <- TRUE
 startdate <- NA
 enddate <- NA
+hor <- NA
+ver <- NA
 include.provisional <- T
 token <- Sys.getenv("NEON_TOKEN")
+all.string <- FALSE
+
+dpID <- 'DP1.20107.001'
+site <- 'SYCA'
+package <- 'basic'
+release <- 'current'
+tabl <- "fsh_fieldData"
+startdate <- NA
+enddate <- NA
+hor <- NA
+ver <- NA
+include.provisional <- F
+token <- Sys.getenv("NEON_TOKEN")
+all.string <- FALSE
+
+fishds <- datasetQuery(dpID='DP1.20107.001', site='SYCA',
+                      package='basic', 
+                      tabl='fsh_fieldData', 
+                      include.provisional = T,
+                      all.string=F,
+                      token=Sys.getenv('NEON_TOKEN'))
+
+fishds <- datasetQuery(dpID='DP1.20107.001', site='SYCA',
+                       package='basic', 
+                       tabl='fsh_fieldData', 
+                       release='RELEASE-2026',
+                       all.string=F,
+                       token=Sys.getenv('NEON_TOKEN'))
 
 
 # AOP queryFiles()
@@ -2476,4 +2545,66 @@ for(i in unique(shared_aquatic$site)) {
   }
 }
 
+
+dpID <- 'DP1.20016.001'
+site <- "MART"
+startdate <- NA
+enddate <- NA
+package <- "basic"
+release <- "current"
+timeIndex <- 30
+tabl <- "all"
+hor <- NA
+ver <- NA
+metadata <- TRUE
+include.provisional <- T
+token <- NA_character_
+
+dpID <- 'DP3.30015.001'
+site <- 'SJER'
+startdate <- '2020-01'
+enddate <- '2026-12'
+package <- 'basic'
+release <- 'current'
+timeIndex <- 'all'
+tabl <- 'all'
+hor <- NA
+ver <- NA
+metadata <- T
+include.provisional <- T
+token <- NA_character_
+
+fls <- queryFiles(dpID = 'DP1.10081.002',
+                  startdate = '2021-06',
+                  enddate = '2022-06',
+                  site=c('NIWO','WREF','HARV'),
+                  token = Sys.getenv('NEON_TOKEN'),
+                  package = 'expanded',
+                  metadata=T,
+                  simplify.outputs = F,
+                  include.provisional = T)
+
+fls <- queryFiles(dpID = 'DP3.30015.001',
+                  startdate = '2021-06',
+                  enddate = '2022-06',
+                  site=c('NIWO','WREF','HARV','BLAN','SJER','WOOD'),
+                  token = Sys.getenv('NEON_TOKEN'),
+                  package = 'basic',
+                  include.provisional = T)
+
+fls <- queryFiles(dpID = 'DP4.00200.001',
+                  startdate = '2021-06',
+                  enddate = '2022-06',
+                  site=c('NIWO','WREF','HARV','BLAN','SJER','WOOD'),
+                  token = Sys.getenv('NEON_TOKEN'),
+                  package = 'basic',
+                  include.provisional = T)
+
+fls <- queryFiles(dpID = 'DP4.00200.001',
+                  startdate = '2024-06',
+                  enddate = '2025-06',
+                  site=c('NIWO','SJER'),
+                  token = Sys.getenv('NEON_TOKEN'),
+                  package = 'expanded',
+                  include.provisional = T)
 

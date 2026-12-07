@@ -3,6 +3,7 @@ library(neonUtilities)
 library(neonOS)
 library(neonPlants)
 setwd("/Users/clunch/GitHub/neonPlants")
+#pak::pak('NEONScience/neonPlants', ref='dev')
 install('.')
 check()
 test()
@@ -221,7 +222,9 @@ ev.abby <- getVegStructureEvents(site='ABBY', token=Sys.getenv('NEON_TOKEN'))
 vegabby <- loadByProduct(dpID = "DP1.10098.001", site = 'ABBY',
                          include.provisional=T,
                          check.size = FALSE,
-                         token=Sys.getenv('NEON_TOKEN'))
+                         release='LATEST',
+                         token=Sys.getenv('LATEST_TOKEN'))
+prodabby <- estimateWoodProd(vegabby)
 inputDataList <- vegabby
 plotSubset <- "all"
 mortalityMissing <- "filterMissing"
@@ -257,20 +260,17 @@ for(i in yrcols) {
   }
 }
 
+ev.konz <- getVegStructureEvents(site='KONZ', token=Sys.getenv('NEON_TOKEN'))
 
 vegkonz <- loadByProduct(dpID = "DP1.10098.001", site = 'KONZ',
                          include.provisional=T,
                          check.size = FALSE,
-                         token=Sys.getenv('NEON_TOKEN'))
+                         release = 'LATEST'
+                         #token=Sys.getenv('LATEST_TOKEN')
+                         )
 
-prodkonz <- estimateWoodProd(vegkonz)
+prodkonz <- estimateWoodProd(vegkonz, plotSubset='towerAll')
 
-# NEON.PLA.D06.KONZ.01019E goes from dead to live 2018 to 2020 but transitionStatus=NA
-# is this because it's a multi-bole? unsure which bole is E? or error?
-# same happens to NEON.PLA.D06.KONZ.01020 and it's counted as mortality when it died in 2017
-# so we are assuming for mortality that we know which bole is which
-# NEON.PLA.D06.KONZ.01487 goes from live to NA and is counted as mortality but I don't see a missing flag
-# what's with all the NAs at the bottom of the table?
 
 inputDataList <- vegkonz
 plotSubset <- "all"

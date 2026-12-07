@@ -3,10 +3,15 @@ library(urlchecker)
 library(neonUtilities)
 library(visNetwork)
 setwd("~/GitHub/NEON-OS-data-processing/neonOS")
-install('.')
 library(neonOS)
+document()
 check()
+install('.')
 url_check()
+load_all()
+
+setwd("/Users/clunch/GitHub/utilities-test-suite/testOS")
+test()
 
 
 # removeDups() testing
@@ -149,9 +154,18 @@ token <- Sys.getenv('NEON_TOKEN')
 algs <- getSampleTree(sampleNode='BLDE.SS.20181002', idType='tag', 
                      sampleClass='swc.asi.sdg.amc', token=Sys.getenv('NEON_TOKEN'))
 
+alg1 <- getSampleInfo('BLDE.SS.20181002')
+alg1 <- getSampleInfo('BLDE.SS.20181002',
+                      sampleClass='swc.asi.sdg.amc', token=Sys.getenv('NEON_TOKEN'))
+
+
 # should exit with sampleClass info:
 algs <- getSampleTree('BLDE.SS.20181002', idType='tag', 
                       token=Sys.getenv('NEON_TOKEN'))
+
+# url encoding
+cfcSamp <- getSampleTree('2kN0Z0OxE8FvZ+ZPocAGur2L3+lkxllVx54ToApkGcY=', 
+                         token=Sys.getenv('SAMPLES_TOKEN'))
 
 # networks
 soil <- loadByProduct(dpID="DP1.10086.001", 
@@ -178,13 +192,43 @@ visNetwork(nodes, edges) |>
 
 
 
+# litter
+ltr <- loadByProduct('DP1.10033.001', 
+                     startdate='2024-01', enddate='2025-12',
+                     package='expanded', check.size = F,
+                     include.provisional = T,
+                     token=Sys.getenv('NEON_TOKEN'))
+ldup <- removeDups(ltr$ltr_fielddata, variables=ltr$variables_10033,
+                   table='ltr_fielddata')
+lmdup <- removeDups(ltr$ltr_massdata, variables=ltr$variables_10033,
+                   table='ltr_massdata')
+
 # plant div
 div <- loadByProduct(dpID='DP1.10058.001', site='ABBY', 
                      startdate='2019-01', enddate='2019-12',
                      package='expanded', check.size=F,
                      token=Sys.getenv('NEON_TOKEN'))
 div.all <- merge(div$div_1m2Data, div$div_10m2Data100m2Data, by='eventID') # NOPE
+div.dup <- removeDups(div$div_1m2Data, variables = div$variables_10058,
+                      table='div_1m2Data')
 
+
+# rodent pathogens
+rpt <- loadByProduct(dpID='DP1.10064.002', 
+                     startdate='2023-01', enddate='2023-12',
+                     package='expanded', check.size=F,
+                     token=Sys.getenv('NEON_TOKEN'))
+rpdup <- removeDups(rpt$rpt2_pathogentesting, variables = rpt$variables_10064,
+                    table='rpt2_pathogentesting')
+
+
+# site management
+sim <- loadByProduct(dpID='DP1.10111.001', site='ABBY',
+                     startdate='2021-01', enddate='2024-12',
+                     package='expanded', check.size=F,
+                     token=Sys.getenv('NEON_TOKEN'))
+simdup <- removeDups(sim$sim_eventData, variables = sim$variables_10111,
+                    table='sim_eventData')
 
 
 
@@ -301,5 +345,33 @@ fpdup1 <- removeDups(fish$fsh_perFish, variables=fish$variables_20107,
 all(fpdup==fpdup1, na.rm=T)
 saveRDS(fpdup, '/Users/clunch/Desktop/fishdups.rds')
 fpdup <- readRDS('/Users/clunch/Desktop/fishdups.rds')
+
+
+# getSampleProducts()
+div <- loadByProduct(dpID='DP1.10058.001', site='BLAN',
+                     startdate='2022-01', enddate='2026-12',
+                     include.provisional=T,
+                     package='expanded',
+                     check.size=F, token=Sys.getenv('NEON_TOKEN'))
+sampleNode <- 'NEON.PLA.D02.BLAN.08579'
+idType <- 'tag'
+sampleClass <- 'taggedPlant'
+
+sampProds <- getSampleProducts('NEON.PLA.D02.BLAN.05356', 
+                               idType='tag', 
+                               sampleClass='taggedPlant',
+                               token=Sys.getenv('NEON_TOKEN'))
+
+sampProds <- getSampleProducts('NEON.PLA.D02.BLAN.08579',
+                               token=Sys.getenv('NEON_TOKEN'))
+
+mam <- loadByProduct(dpID='DP1.10072.001', site='BLAN',
+                     startdate='2022-01', enddate='2026-12',
+                     include.provisional=T,
+                     check.size=F, token=Sys.getenv('NEON_TOKEN'))
+
+sampProds <- getSampleProducts('BLAN.20220901.L5234.B',
+                               idType='tag', 
+                               token=Sys.getenv('NEON_TOKEN'))
 
 

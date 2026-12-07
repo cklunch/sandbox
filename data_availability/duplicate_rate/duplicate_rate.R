@@ -1,4 +1,3 @@
-options(stringsAsFactors = F)
 library(devtools)
 library(lubridate)
 library(neonUtilities)
@@ -17,7 +16,7 @@ tableResult <- data.frame(tableResult)
 names(tableResult) <- c('dpID', 'table', 'records', 'duplicates')
 #tableResult <- read.csv('/Users/clunch/GitHub/sandbox/data_availability/duplicate_rate/tableResults.csv')
 
-for(i in c(76:length(deflist))) {
+for(i in c(81:length(deflist))) {
 
   vars <- read.delim(paste(wd, deflist[i], sep='/'), sep='\t')
   dpID <- substring(unique(vars$dpID), 15, 28)
@@ -28,15 +27,14 @@ for(i in c(76:length(deflist))) {
   
   if(dpID!='DP1.10017.001') {
     datList <- try(loadByProduct(dpID, check.size=F, package='expanded',
-                                 startdate='2021-05', enddate='2022-08',
-                                 include.provisional=TRUE,
-                                 token=Sys.getenv('NEON_TOKEN')))
+                                 startdate='2023-05', enddate='2025-08',
+                                 release='LATEST'))
   } else {
     next
   }
   
   if(class(datList)=='try-error') {
-    dres <- c(dpID, '', 'No data found for 2021-05 to 2022-08', '')
+    dres <- c(dpID, '', 'No data found for 2023-05 to 2024-08', '')
     tableResult <- rbind(tableResult, dres)
     next
   }
